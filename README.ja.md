@@ -34,6 +34,8 @@
 | `getRenderer()` / `requestRedraw()` | `renderer`。`requestRedraw` は未提供なら no-op |
 | `getMonitorBlocks()` / `getMonitorState()` | 検証済みの monitor block store と record map |
 
+`Scratch` と一緒に `requireUnsandboxed: true` を渡すと、`createTurboWarpRuntimeHost` は `Scratch.extensions.unsandboxed` が true でないとき `TWRH-SCRATCH-001` を投げます。unsandboxed でしか動かない拡張を、後からではなく起動時に失敗させられます。
+
 ## block surface
 
 `createBlockSurfaceBuilder` は、extension が既に持っている `Scratch.BlockType` / `Scratch.ArgumentType`
@@ -86,6 +88,15 @@ log.error('Playback failed.', error);
 - Logs タブは内容を書き出せるので、デバッガーへ渡す文は先に `redact` を通す。既定の `redactDebuggerLogText` は、URL を origin とパスだけにし、ローカルのファイルパスを `[local path]` に、`token=`・`password:` などの後ろの値を `[redacted]` に置き換える。`redact: null` ならそのまま渡す。
 - 書き込みにはアドオン自身の log・warn・error ブロック（`runtime.getAddonBlock`）を使う。VM と GUI に新しい口は要らない。アドオンがない環境（プレイヤー、パッケージャー、アドオンを切ったとき）では `available()` が false になり、コンソールにだけ出す。
 - `maxLength` 文字（既定は 1000）を超える行は、文字の途中では切らずに切り詰める。
+
+## Broadcast port
+
+`createTurboWarpBroadcastPort({runtime, errorCodePrefix})` は、名前が完全に一致する 1 つの broadcast の「メッセージを受け取ったとき」hat を開始し、そのスクリプトが終わるまで待ちます。
+
+- `broadcastMessageAndWait({message}, {signal})` が受け取るのは空でない `message` 1 つだけです（そうでなければ `TWRH-BROADCAST-PAYLOAD-001`）。その名前の broadcast が Stage に宣言されていない、または受け取る hat がないときは、すぐに resolve します。
+- `signal` を abort すると、開始した受信側スレッドを止め、`TWRH-BROADCAST-CANCELLED` の `AbortError` で reject します。
+- `dispose()` は待機中の呼び出しをすべて同じように取り消します。その後の呼び出しは `TWRH-BROADCAST-DISPOSED` で reject します。
+- `errorCodePrefix`（`K4` のような大文字と数字）は、これらのコードの `TWRH` を置き換えます。
 
 ## 互換性
 

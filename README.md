@@ -34,6 +34,8 @@ on the whole runtime shape.
 | `getRenderer()` / `requestRedraw()` | `renderer`; `requestRedraw` is a no-op when absent |
 | `getMonitorBlocks()` / `getMonitorState()` | the validated monitor block store and record map |
 
+Pass `requireUnsandboxed: true` with `Scratch` to make `createTurboWarpRuntimeHost` throw `TWRH-SCRATCH-001` unless `Scratch.extensions.unsandboxed` is true, so an extension that only works unsandboxed fails at start instead of later.
+
 ## Block surfaces
 
 `createBlockSurfaceBuilder` takes the `Scratch.BlockType` / `Scratch.ArgumentType` pair an
@@ -86,6 +88,15 @@ log.error('Playback failed.', error);
 - The Logs tab can export its entries, so the debugger's text goes through `redact` first. The default, `redactDebuggerLogText`, keeps only the origin and path of a URL, replaces local file paths with `[local path]` and credentials after `token=`, `password:` and the like with `[redacted]`. `redact: null` keeps the text as it is.
 - Entries go through the add-on's own log, warn and error blocks (`runtime.getAddonBlock`), so the VM and the GUI need no new interface. Without the add-on (a player, the packager, the add-on turned off) `available()` is false and entries only reach the console.
 - An entry longer than `maxLength` characters (1000 by default) is cut between characters, never inside one.
+
+## Broadcast port
+
+`createTurboWarpBroadcastPort({runtime, errorCodePrefix})` starts the `when I receive` hats of one exact broadcast name and waits until those scripts have finished.
+
+- `broadcastMessageAndWait({message}, {signal})` takes exactly one non-empty `message` (otherwise `TWRH-BROADCAST-PAYLOAD-001`). It resolves at once when no broadcast of that name is declared on the Stage or no hat receives it.
+- Aborting `signal` stops the receiver threads it started and rejects with an `AbortError` coded `TWRH-BROADCAST-CANCELLED`.
+- `dispose()` cancels every call still waiting the same way. Later calls reject with `TWRH-BROADCAST-DISPOSED`.
+- `errorCodePrefix` (uppercase letters and digits, such as `K4`) replaces `TWRH` in these codes.
 
 ## Compatibility
 
