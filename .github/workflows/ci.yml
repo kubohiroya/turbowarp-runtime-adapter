@@ -17,3 +17,16 @@ jobs:
           node-version-file: .nvmrc
       - run: pnpm install --frozen-lockfile
       - run: pnpm run check
+
+  # engines.node admits Node 22.18.0, the first Node 22 that strips TypeScript types without a
+  # flag. Run the same checks on that floor so the range stays true.
+  node22:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.18.0
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run check
