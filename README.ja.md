@@ -48,7 +48,7 @@
 | --- | --- |
 | `./extension` | `Scratch` の型（`ExtensionHost`）、`getInfo()` の定型部分（`describeExtension`）、日本語の判定、作品内の opcode、作品の切り替わりの購読（`listen` と `projectBoundaries`）、ハットの起動（`startHats`）、サンドボックスの確認（`requireUnsandboxed`）、成功と失敗の結果 |
 | `./ports` | Named Values のシンボルと Named Functions の関数の利用。イベントのメニュー、クローンの元のスプライト |
-| `./block-editor` | エディターだけで使う部品。定義の階層メニューとアイコン、取り消しに対応したブロックの変更、ブロック定義の拡張、入力エディターの登録 |
+| `./block-editor` | エディターだけで使う部品。定義の階層メニューとアイコン、取り消しに対応したブロックの変更、ブロック定義の拡張 |
 
 `./ports` は判定を持ちません。だれがどのシンボルや関数を使えるかは、提供元（Named Values 0.11.0 以降、Named Functions 0.30.0 以降）が決めます。提供元がないか古いときは `UNAVAILABLE` を返します。
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.0
+
+- **互換性のない変更**: `./block-editor` から `registerInputEditors` と、その型 `InputEditors`・`EditorLifetime` を削除。代わりに `@kubohiroya/turbowarp-extension-data-editor` の `registerBlockEditors` を使う。同じ処理が2つのパッケージにあったため、そちらに一本化した。ほかの API と動作は変わらない。切り戻しは `@kubohiroya/turbowarp-runtime-adapter@0.7.2` に固定。
+
 ## 0.7.2
 
 - `./block-editor` の `registerInputEditors` が、作品の読み込み時に入力エディターを登録し直せなくても、例外で読み込みを止めないように修正。失敗は `console.error` に出し、次に作品を読み込んだときに登録し直す。最初の登録と `again()` の失敗は、これまでどおり例外になる。

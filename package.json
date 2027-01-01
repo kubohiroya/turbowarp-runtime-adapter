@@ -1,6 +1,6 @@
 {
   "name": "@kubohiroya/turbowarp-runtime-adapter",
-  "version": "0.7.2",
+  "version": "0.8.0",
   "description": "App-neutral adapters for interacting with the TurboWarp runtime.",
   "author": {
     "name": "Hiroya Kubo",
