@@ -48,7 +48,7 @@ These entries keep extensions from copying the same code. They are apart from th
 | --- | --- |
 | `./extension` | The types of `Scratch` (`ExtensionHost`), the usual part of `getInfo()` (`describeExtension`), whether the editor is in Japanese, opcodes in a project, listening for the change of project (`listen` and `projectBoundaries`), starting hats (`startHats`), the check for the sandbox (`requireUnsandboxed`), and results of success and failure |
 | `./ports` | The use of symbols from Named Values and of functions from Named Functions, the menu of events, and the original sprite of a clone |
-| `./block-editor` | For an editor only: the menu of definitions by owner and its icons, changes of blocks that undo can follow, extending the definition of a block, and registering editors of inputs |
+| `./block-editor` | For an editor only: the menu of definitions by owner and its icons, changes of blocks that undo can follow, and extending the definition of a block |
 
 `./ports` makes no decisions. The provider decides who may use a symbol or a function: Named Values 0.11.0 or later, and Named Functions 0.30.0 or later. Without a provider, or with an older one, the result is `UNAVAILABLE`.
 
