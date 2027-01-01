@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.2
+
+- `./block-editor` の `registerInputEditors` が、作品の読み込み時に入力エディターを登録し直せなくても、例外で読み込みを止めないように修正。失敗は `console.error` に出し、次に作品を読み込んだときに登録し直す。最初の登録と `again()` の失敗は、これまでどおり例外になる。
+
 ## 0.7.1
 
 - `./ports` の `callFunction` と `functionsOf` が、公開済みの Named Functions 0.30.0 の `callResult` を使うように修正。0.7.0 は公開されなかった名前 `tryCall` を探すため、関数の呼び出しがいつも `UNAVAILABLE` になる。
