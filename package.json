@@ -1,6 +1,6 @@
 {
   "name": "@kubohiroya/turbowarp-runtime-adapter",
-  "version": "0.6.1",
+  "version": "0.7.0",
   "description": "App-neutral adapters for interacting with the TurboWarp runtime.",
   "author": {
     "name": "Hiroya Kubo",
@@ -24,6 +24,18 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./extension": {
+      "types": "./dist/extension.d.ts",
+      "import": "./dist/extension.js"
+    },
+    "./ports": {
+      "types": "./dist/ports.d.ts",
+      "import": "./dist/ports.js"
+    },
+    "./block-editor": {
+      "types": "./dist/block-editor.d.ts",
+      "import": "./dist/block-editor.js"
     },
     "./package.json": "./package.json"
   },
