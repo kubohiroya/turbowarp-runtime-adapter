@@ -176,8 +176,14 @@ export function registerInputEditors<Options>(
   };
   const restore = () => {
     if (!between) return;
-    between = false;
-    again();
+    try {
+      add();
+      between = false;
+    } catch (error) {
+      // The VM emits PROJECT_LOADED while it loads the project, so throwing here would fail that load. The next project
+      // tries again.
+      console.error('The input editors were not registered again:', error);
+    }
   };
   add();
   runtime?.on?.('RUNTIME_DISPOSED', release);

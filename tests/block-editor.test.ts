@@ -122,6 +122,20 @@ describe('editors of inputs', () => {
     expect(() => registerInputEditors(scratch, 'registerSchemaBundle', [1, 2])).toThrow('registration failed');
     expect(remove).toHaveBeenCalledOnce();
   });
+  it('does not stop a project from loading when it cannot register again, and tries with the next one', () => {
+    const {listeners, register, scratch} = gui();
+    const error = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const dispose = registerInputEditors(scratch, 'registerSchemaBundle', [1]);
+    listeners.get('RUNTIME_DISPOSED')!();
+    register.mockImplementationOnce(() => { throw new Error('refused'); });
+    expect(() => listeners.get('PROJECT_LOADED')!()).not.toThrow();
+    expect(error).toHaveBeenCalledOnce();
+    listeners.get('RUNTIME_DISPOSED')!();
+    listeners.get('PROJECT_LOADED')!();
+    expect([register.mock.calls.length, error.mock.calls.length]).toEqual([3, 1]);
+    dispose();
+    error.mockRestore();
+  });
   it('does nothing without a GUI that has them', () => {
     const {register, scratch} = gui();
     registerInputEditors({}, 'registerSchemaBundle', [1])();
