@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.0
+
+- 機能拡張どうしで複製していた処理をまとめた入口を追加: `./extension`、`./ports`、`./block-editor`。元になったのは Named Values・Named Functions・Structured Data・Events・Chat・Chat UI・Table・Data Observer・Clones の同じ処理。既存の入口（`.`）の API と動作は変わらない。
+
 ## 0.6.1
 
 - Node.js 22.18.0 以降で使えるようにした（`engines.node` を `^22.18.0 || >=24` に広げ、CI に Node.js 22.18.0 のジョブを追加）。API と実行時の動作は変わらない。切り戻しは `@kubohiroya/turbowarp-runtime-adapter@0.6.0` に固定。
