@@ -14,10 +14,10 @@ describe('the ports of other extensions', () => {
   });
   it('asks Named Functions to call', async () => {
     const answer = {ok: true, value: 3};
-    const tryCall = vi.fn(async () => answer);
+    const callResult = vi.fn(async () => answer);
     const options = {signal: new AbortController().signal};
-    expect(await callFunction({[FUNCTION_CALLS_PORT]: {tryCall}}, 'f', [1], 't', options)).toBe(answer);
-    expect(tryCall).toHaveBeenCalledWith('f', [1], 't', options);
+    expect(await callFunction({[FUNCTION_CALLS_PORT]: {callResult}}, 'f', [1], 't', options)).toBe(answer);
+    expect(callResult).toHaveBeenCalledWith('f', [1], 't', options);
   });
   it.each([['no provider', {}], ['no runtime', undefined],
     ['older providers', {[SYMBOLS_PORT]: {resolve() {}}, [FUNCTION_CALLS_PORT]: {call() {}}}]])(

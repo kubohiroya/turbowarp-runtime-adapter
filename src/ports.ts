@@ -29,7 +29,7 @@ export interface FunctionIdentity {
 /** Named Functions 0.30.0 or later. */
 export interface FunctionsClient {
   resolve(callee: string, targetId: string): (FunctionIdentity & {parameters?: {properties?: object}}) | undefined;
-  tryCall(callee: unknown, args: unknown, targetId: string, options?: CallOptions): Promise<PortResult<unknown>>;
+  callResult(callee: unknown, args: unknown, targetId: string, options?: CallOptions): Promise<PortResult<unknown>>;
 }
 export interface CallOptions {
   /** Ends this call alone. */
@@ -45,7 +45,7 @@ export const symbolsOf = (runtime: object | undefined): SymbolsClient | undefine
 /** Undefined when Named Functions is missing or too old to report failure and cancellation. */
 export function functionsOf(runtime: object | undefined): FunctionsClient | undefined {
   const port = runtime && (Reflect.get(runtime, FUNCTION_CALLS_PORT) as Partial<FunctionsClient> | undefined);
-  return typeof port?.tryCall === 'function' ? port as FunctionsClient : undefined;
+  return typeof port?.callResult === 'function' ? port as FunctionsClient : undefined;
 }
 
 /** The symbol that the value stands for, if a script of the target may use it. */
@@ -59,7 +59,7 @@ export function resolveSymbol(
 export function callFunction(
   runtime: object | undefined, callee: unknown, args: unknown, targetId: string, options?: CallOptions
 ): Promise<PortResult<unknown>> {
-  return functionsOf(runtime)?.tryCall(callee, args, targetId, options) ?? Promise.resolve(failure('UNAVAILABLE'));
+  return functionsOf(runtime)?.callResult(callee, args, targetId, options) ?? Promise.resolve(failure('UNAVAILABLE'));
 }
 
 interface EditingTarget {
