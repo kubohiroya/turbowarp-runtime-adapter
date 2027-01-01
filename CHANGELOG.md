@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.7.1
+
+- `./ports` の `callFunction` と `functionsOf` が、公開済みの Named Functions 0.30.0 の `callResult` を使うように修正。0.7.0 は公開されなかった名前 `tryCall` を探すため、関数の呼び出しがいつも `UNAVAILABLE` になる。
+
 ## 0.7.0
 
 - 機能拡張どうしで複製していた処理をまとめた入口を追加: `./extension`、`./ports`、`./block-editor`。元になったのは Named Values・Named Functions・Structured Data・Events・Chat・Chat UI・Table・Data Observer・Clones の同じ処理。既存の入口（`.`）の API と動作は変わらない。
