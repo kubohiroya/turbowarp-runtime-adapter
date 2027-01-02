@@ -1,6 +1,6 @@
 import {describe, expect, it, vi} from 'vitest';
 import {
-  callFunction, eventMenu, eventMenus, FUNCTION_CALLS_PORT, functionsOf, originalOf, resolveSymbol, SYMBOLS_PORT, symbolsOf
+  callFunction, catchesErrors, ERRORS_PORT, eventMenu, eventMenus, FUNCTION_CALLS_PORT, functionsOf, originalOf, resolveSymbol, SYMBOLS_PORT, symbolsOf
 } from '../src/ports.js';
 
 const caller = {callerTargetId: 't', use: 'event'};
@@ -26,6 +26,16 @@ describe('the ports of other extensions', () => {
       expect(await callFunction(runtime, 'f', [], 't')).toEqual({ok: false, code: 'UNAVAILABLE'});
       expect(functionsOf(runtime)).toBeUndefined();
     });
+});
+
+describe('the errors that a script catches', () => {
+  it('asks Named Functions about the thread', () => {
+    const inTry = {};
+    const runtime = {[ERRORS_PORT]: {catches: (thread: object) => thread === inTry}};
+    expect([inTry, {}, undefined].map((thread) => catchesErrors(runtime, thread))).toEqual([true, false, false]);
+  });
+  it.each([['no provider', {}], ['no runtime', undefined], ['another provider', {[ERRORS_PORT]: {}}]])(
+    'are none with %s', (_, runtime) => expect(catchesErrors(runtime, {})).toBe(false));
 });
 
 describe('the menu of events', () => {
