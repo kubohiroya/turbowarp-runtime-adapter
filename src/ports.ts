@@ -6,6 +6,7 @@ import {failure, isJapanese, type ScratchTranslate} from './extension.js';
  */
 export const SYMBOLS_PORT = Symbol.for('@kubohiroya/turbowarp-named-values/symbols/v1');
 export const FUNCTION_CALLS_PORT = Symbol.for('@kubohiroya/turbowarp-named-functions/function-calls/v1');
+export const ERRORS_PORT = Symbol.for('@kubohiroya/turbowarp-named-functions/errors/v1');
 
 export type PortResult<T> = {ok: true; value: T} | {ok: false; code: string; message?: string};
 
@@ -60,6 +61,16 @@ export function callFunction(
   runtime: object | undefined, callee: unknown, args: unknown, targetId: string, options?: CallOptions
 ): Promise<PortResult<unknown>> {
   return functionsOf(runtime)?.callResult(callee, args, targetId, options) ?? Promise.resolve(failure('UNAVAILABLE'));
+}
+
+/**
+ * Whether the `try` block of Named Functions 0.36.0 or later would catch an error of a block that this thread runs now.
+ * An extension that keeps its failures for a block such as `last error` throws the error instead, or rejects its
+ * promise, when this is true. Ask when the block fails: after a wait, the script can have left the `try`.
+ */
+export function catchesErrors(runtime: object | undefined, thread: object | undefined): boolean {
+  const port = runtime && (Reflect.get(runtime, ERRORS_PORT) as {catches?(thread: object): boolean} | undefined);
+  return thread !== undefined && port?.catches?.(thread) === true;
 }
 
 interface EditingTarget {
