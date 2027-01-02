@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.8.1
+
+- `./capabilities` に VM ごとの機能状態の照会と変更通知を追加した。全停止と作品切替で購読を解除する。切り戻す場合は新しい接続を外し、0.8.0 に固定する。
+
 ## 0.8.0
 
 - **互換性のない変更**: `./block-editor` から `registerInputEditors` と、その型 `InputEditors`・`EditorLifetime` を削除。代わりに `@kubohiroya/turbowarp-extension-data-editor` の `registerBlockEditors` を使う。同じ処理が2つのパッケージにあったため、そちらに一本化した。ほかの API と動作は変わらない。切り戻しは `@kubohiroya/turbowarp-runtime-adapter@0.7.2` に固定。
