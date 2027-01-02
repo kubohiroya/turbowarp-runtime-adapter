@@ -153,3 +153,24 @@ pnpm install --frozen-lockfile
 pnpm run check
 pnpm run release:check
 ```
+
+## 作品から実行環境を照会する（Plus Packages #440）
+
+`@kubohiroya/turbowarp-runtime-adapter/capabilities` はホストが明示的に導入する。URL や端末名から環境を推測しない。未対応の拡張を含むファイルが読み込めない場合は、この照会まで到達できない。
+
+```ts
+const owner = installRuntimeInfo(vm.runtime, {
+  environment: {mode: 'editor', platform: 'web'},
+  isLoaded: id => vm.extensionManager.isExtensionLoaded(id)
+});
+const unregister = owner.register('record.video', () => canRecord(window)
+  ? {state: 'action-required', reason: 'user-action'}
+  : {state: 'unavailable', reason: 'unsupported'});
+Scratch.extensions.register(createCapabilityBlocks(Scratch));
+```
+
+提供者は既知の状態だけを読む。録画開始、権限要求、ネットワークアクセス、拡張の追加読込は行わない。別バンドルからは `runtimeInfo(vm.runtime)` で同じ VM の v1 を参照する。所有者は同一 ID を二重登録できない。実装や情報がないとき、版が違うとき、判定に失敗したときは unknown になる。ready と action-required は対応済みで、今すぐ使えるのは ready だけ。利用許可や実行時の成功は保証しない。
+
+試験用ブロック ID は `kubohiroyaruntimeinfo`。機能の状態と理由は固定コードを返す。変更の購読は初期値を通知せず、実行ステップの末尾で確定する。同じ ID の同一ステップ内の更新は最後の値にまとめる。ハットの変更前後の値はスレッドごとに保持する。`bindChange(id, event, targetEvents)` の第3引数は呼出元に対応する Events の口。全宛先が満杯なら最新の変更だけを次のステップに残し、一部でも受理済みなら再送しない。Events 自体の失効は再送しない。
+
+全停止、再実行、作品切替で購読を解除する。ホストが所有する提供者は作品をまたぐため、作品固有の提供者はホストが `unregister()` で解除する。終了時や切り戻し時はブロックとホスト双方の `dispose()` を呼び、登録を外す。

@@ -29,6 +29,10 @@
       "types": "./dist/extension.d.ts",
       "import": "./dist/extension.js"
     },
+    "./capabilities": {
+      "types": "./dist/capabilities.d.ts",
+      "import": "./dist/capabilities.js"
+    },
     "./ports": {
       "types": "./dist/ports.d.ts",
       "import": "./dist/ports.js"
