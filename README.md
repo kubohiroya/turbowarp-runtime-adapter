@@ -154,3 +154,14 @@ pnpm install --frozen-lockfile
 pnpm run check
 pnpm run release:check
 ```
+
+## Reading related extensions
+
+Import `registerFamilyCapabilities` from the `./capabilities` entry point and pass the VM runtime,
+the owner returned by `installRuntimeInfo`, and optional read-only host callbacks. Each query checks
+the current ports. Targeted delivery requires support from both Events and Clones. Key-based delivery
+also requires the sender's `sendToKey` method. Input availability reflects the host route and says
+nothing about attached devices. Queries never acquire a chat session or start a recording.
+Return undefined for host state that cannot be determined. For closures, check both sides of the call.
+Avoid registering the same IDs individually. A conflict rolls back only the new registrations.
+Call the returned function when detaching the host.

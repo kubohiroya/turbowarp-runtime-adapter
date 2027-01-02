@@ -1,5 +1,5 @@
 import {describe, expect, it, vi} from 'vitest';
-import {createCapabilityBlocks, installRuntimeInfo, runtimeInfo, type Availability} from '../src/capabilities.js';
+import {createCapabilityBlocks, installRuntimeInfo, registerFamilyCapabilities, runtimeInfo, type Availability} from '../src/capabilities.js';
 import type {ExtensionHost} from '../src/extension.js';
 
 const ready = {state: 'ready', reason: 'none'} as const;
@@ -170,4 +170,56 @@ it('retains a full delivery until accepted, but does not retry Events itself', (
   step(); step(); step();
   expect(emit).toHaveBeenCalledTimes(2);
   expect(full).toHaveBeenCalledTimes(1);
+});
+
+describe('family capability providers', () => {
+  it('tracks late ports and removed ports, and does not acquire a room or infer device presence', () => {
+    const {runtime} = fixture();
+    const registry = installRuntimeInfo(runtime);
+    const state = (id: string) => registry.info.get(id).state;
+    let measured = false;
+    const off = registerFamilyCapabilities(runtime, registry, {
+      recording: format => format === 'video', visibleArea: () => measured,
+      chatView: () => true, guide: () => { throw Error('disposed'); }
+    });
+    expect(state('events')).toBe('unknown');
+    expect(state('stage.visible-area')).toBe('unknown');
+    measured = true;
+    expect(state('stage.visible-area')).toBe('ready');
+    expect(state('guide.stage')).toBe('unknown');
+    expect(state('record.video')).toBe('action-required');
+    expect(state('record.gif')).toBe('unavailable');
+    expect(state('chat.view')).toBe('ready');
+    expect(registry.info.get('chat.room').reason).toBe('not-configured');
+    const attach = (name: string, port: object) => Reflect.set(runtime, Symbol.for('@kubohiroya/turbowarp-' + name + '/v1'), port);
+    const acquire = vi.fn();
+    attach('chat/project', {acquire});
+    expect(state('chat.room')).toBe('action-required');
+    expect(acquire).not.toHaveBeenCalled();
+    attach('async-input/stage-keys', {keys: {available: () => true, acceptsInput: () => false}});
+    expect(state('input.physical-key')).toBe('ready');
+    attach('events/events', {version: 1, capabilities: () => ({events:true, targeted:true, dynamicSubscription:false})});
+    expect(state('events')).toBe('ready');
+    expect(state('events.dynamicSubscription')).toBe('unavailable');
+    expect(state('events.targeted')).toBe('unknown');
+    attach('actors/actors', {version:1, capabilities: () => ({keys:true, targeted:false})});
+    expect(state('clones.keys')).toBe('ready');
+    expect(state('events.targeted')).toBe('unavailable');
+    attach('actors/actors', {version:1, capabilities: () => ({keys:true, targeted:true})});
+    expect(state('events.targeted')).toBe('ready');
+    Reflect.deleteProperty(runtime, Symbol.for('@kubohiroya/turbowarp-actors/actors/v1'));
+    expect(state('events.targeted')).toBe('unknown');
+    off(); off();
+    expect(state('events')).toBe('unknown');
+    registry.dispose();
+  });
+  it('rolls back only its own registrations on a duplicate', () => {
+    const {runtime} = fixture();
+    const registry = installRuntimeInfo(runtime);
+    registry.register('record.gif', () => ready);
+    expect(() => registerFamilyCapabilities(runtime, registry)).toThrow();
+    expect(registry.info.get('record.gif').state).toBe('ready');
+    expect(registry.info.get('chat.room').state).toBe('unknown');
+    registry.dispose();
+  });
 });

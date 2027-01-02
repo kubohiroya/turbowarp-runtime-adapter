@@ -175,3 +175,21 @@ Scratch.extensions.register(createCapabilityBlocks(Scratch));
 試験用ブロック ID は `kubohiroyaruntimeinfo`。機能の状態と理由は固定コードを返す。変更の購読は初期値を通知せず、実行ステップの末尾で確定する。同じ ID の同一ステップ内の更新は最後の値にまとめる。ハットの変更前後の値はスレッドごとに保持する。`bindChange(id, event, targetEvents)` の第3引数は呼出元に対応する Events の口。全宛先が満杯なら最新の変更だけを次のステップに残し、一部でも受理済みなら再送しない。Events 自体の失効は再送しない。
 
 全停止、再実行、作品切替で購読を解除する。ホストが所有する提供者は作品をまたぐため、作品固有の提供者はホストが `unregister()` で解除する。終了時や切り戻し時はブロックとホスト双方の `dispose()` を呼び、登録を外す。
+
+### 関連パッケージの状態をまとめて登録する
+
+個別の `owner.register` と同じ ID を使う場合は、いずれか一方を選ぶ。
+
+```ts
+const remove = registerFamilyCapabilities(vm.runtime, owner, {
+  visibleArea: () => layout.rect('visible').ok,
+  recording: format => recorderSupports(format)
+});
+```
+
+照会のたびに同じ VM のシンボル、関数、Events、Clones、作品用チャット、ステージ入力の接続を調べ直す。
+個体宛て通知は Events と Clones の両方が対応する場合だけ ready になる。キー指定の送信には送信側の sendToKey も必要。
+録画可能な形式と参加確認が必要なチャットは action-required を返す。照会時に録画、接続、参加を開始しない。
+入力はホストの経路を調べるため、物理機器の接続や現在のフォーカスを保証しない。
+ホストが渡す関数は既知の状態を返し、判定できない場合は undefined を返す。closures は捕捉元と呼び出し先の両方を確認する。
+同じ ID が登録済みの場合、今回の登録だけを取り消して例外を返す。終了時は remove() で一括解除する。
